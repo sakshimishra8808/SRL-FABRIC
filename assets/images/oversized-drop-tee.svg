@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" stroke-linejoin="round" stroke-linecap="round">
+<title>Oversized Drop Tee</title>
+<defs><linearGradient id="shell" x2="1" y2="0"><stop offset="0%" stop-color="#252526"/><stop offset="8%" stop-color="#353536"/><stop offset="14%" stop-color="#29292a"/><stop offset="23%" stop-color="#373738"/><stop offset="34%" stop-color="#323233"/><stop offset="65%" stop-color="#2e2e2f"/><stop offset="77%" stop-color="#353536"/><stop offset="85%" stop-color="#262627"/><stop offset="96%" stop-color="#313132"/><stop offset="100%" stop-color="#282829"/></linearGradient>
+<linearGradient id="sleeve" x2="1" y2="0"><stop offset="0%" stop-color="#272728"/><stop offset="28%" stop-color="#333334"/><stop offset="45%" stop-color="#3d3d3e"/><stop offset="63%" stop-color="#2e2e2f"/><stop offset="90%" stop-color="#1e1e1f"/><stop offset="100%" stop-color="#1a1a1b"/></linearGradient>
+<linearGradient id="hood" x2="0" y2="1"><stop offset="0%" stop-color="#3c3c3d"/><stop offset="30%" stop-color="#333334"/><stop offset="75%" stop-color="#29292a"/><stop offset="100%" stop-color="#262627"/></linearGradient>
+<linearGradient id="rib" x2="1" y2="0"><stop offset="0%" stop-color="#1f1f20"/><stop offset="15%" stop-color="#313132"/><stop offset="50%" stop-color="#29292a"/><stop offset="84%" stop-color="#303031"/><stop offset="100%" stop-color="#232324"/></linearGradient>
+<linearGradient id="leg" x2="1" y2="0"><stop offset="0%" stop-color="#1d1d1e"/><stop offset="14%" stop-color="#353536"/><stop offset="35%" stop-color="#3b3b3c"/><stop offset="70%" stop-color="#303031"/><stop offset="94%" stop-color="#212122"/><stop offset="100%" stop-color="#1c1c1d"/></linearGradient>
+<pattern id="knit" width="2.6" height="3" patternUnits="userSpaceOnUse"><path d="M1 0v3" stroke="#515152" stroke-width=".6" opacity=".48"/></pattern></defs>
+<path d="M56 47 41 53Q37 53 34 59L7 113 44 130 62 105Z" fill="url(#sleeve)" stroke="#747475" stroke-width="0.85" />
+<path d="M9 109 45 125" fill="none" stroke="#515152" stroke-width="1" opacity=".7"/>
+<path d="M11 106 45 122" fill="none" stroke="#515152" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M48 72 37 118 49 104Z" fill="#000" stroke="none" stroke-width="1" opacity="0.24"/>
+<g transform="translate(240 0) scale(-1 1)"><path d="M56 47 41 53Q37 53 34 59L7 113 44 130 62 105Z" fill="url(#sleeve)" stroke="#747475" stroke-width="0.85" />
+<path d="M9 109 45 125" fill="none" stroke="#515152" stroke-width="1" opacity=".7"/>
+<path d="M11 106 45 122" fill="none" stroke="#515152" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M48 72 37 118 49 104Z" fill="#000" stroke="none" stroke-width="1" opacity="0.24"/>
+</g>
+<path d="M94 34 47 51Q55 82 50 114L47 198Q120 203 193 198L190 114Q185 82 193 51L146 34Z" fill="url(#shell)" stroke="#747475" stroke-width="0.85" />
+<path d="M50 53Q58 85 53 113" fill="none" stroke="#515152" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M51 102 75 146 57 122 49 184Z" fill="#000" stroke="none" stroke-width="1" opacity="0.18"/>
+<path d="M56 103 77 124 63 114Z" fill="#fff" stroke="none" stroke-width="1" opacity="0.09"/>
+<path d="M50 190 92 196 49 194Z" fill="#000" stroke="none" stroke-width="1" opacity="0.12"/>
+<g transform="translate(240 0) scale(-1 1)"><path d="M50 53Q58 85 53 113" fill="none" stroke="#515152" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M51 102 75 146 57 122 49 184Z" fill="#000" stroke="none" stroke-width="1" opacity="0.18"/>
+<path d="M56 103 77 124 63 114Z" fill="#fff" stroke="none" stroke-width="1" opacity="0.09"/>
+<path d="M50 190 92 196 49 194Z" fill="#000" stroke="none" stroke-width="1" opacity="0.12"/>
+</g>
+<path d="M48 192Q120 197 192 192" fill="none" stroke="#515152" stroke-width="1" opacity=".7"/>
+<path d="M48 190Q120 195 192 190" fill="none" stroke="#515152" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M175 194h7v3h-7Z" fill="#db131a" stroke="none" stroke-width="1" />
+<path d="M91 35 Q120 29 149 35 Q120 62 91 35Z" fill="#202021" stroke="#747475" stroke-width="0.8" />
+<path d="M91 35 Q120 65 149 35 L144 33 Q120 55 96 33Z" fill="url(#rib)" stroke="#747475" stroke-width="0.85" />
+<path d="M94 38Q120 63 146 38" fill="none" stroke="#515152" stroke-width="0.75" opacity=".7"/>
+<path d="M115 37h10v4h-10Z" fill="#777" stroke="none" stroke-width="1" />
+</svg>

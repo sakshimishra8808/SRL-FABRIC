@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" stroke-linejoin="round" stroke-linecap="round">
+<title>Regular Fit Tee</title>
+<defs><linearGradient id="shell" x2="1" y2="0"><stop offset="0%" stop-color="#e0e0e1"/><stop offset="8%" stop-color="#f0f0f1"/><stop offset="14%" stop-color="#e4e4e5"/><stop offset="23%" stop-color="#f2f2f3"/><stop offset="34%" stop-color="#ededee"/><stop offset="65%" stop-color="#e9e9ea"/><stop offset="77%" stop-color="#f0f0f1"/><stop offset="85%" stop-color="#e1e1e2"/><stop offset="96%" stop-color="#ececed"/><stop offset="100%" stop-color="#e3e3e4"/></linearGradient>
+<linearGradient id="sleeve" x2="1" y2="0"><stop offset="0%" stop-color="#e2e2e3"/><stop offset="28%" stop-color="#eeeeef"/><stop offset="45%" stop-color="#f8f8f9"/><stop offset="63%" stop-color="#e9e9ea"/><stop offset="90%" stop-color="#d9d9da"/><stop offset="100%" stop-color="#d5d5d6"/></linearGradient>
+<linearGradient id="hood" x2="0" y2="1"><stop offset="0%" stop-color="#f7f7f8"/><stop offset="30%" stop-color="#eeeeef"/><stop offset="75%" stop-color="#e4e4e5"/><stop offset="100%" stop-color="#e1e1e2"/></linearGradient>
+<linearGradient id="rib" x2="1" y2="0"><stop offset="0%" stop-color="#dadadb"/><stop offset="15%" stop-color="#ececed"/><stop offset="50%" stop-color="#e4e4e5"/><stop offset="84%" stop-color="#ebebec"/><stop offset="100%" stop-color="#dededf"/></linearGradient>
+<linearGradient id="leg" x2="1" y2="0"><stop offset="0%" stop-color="#d8d8d9"/><stop offset="14%" stop-color="#f0f0f1"/><stop offset="35%" stop-color="#f6f6f7"/><stop offset="70%" stop-color="#ebebec"/><stop offset="94%" stop-color="#dcdcdd"/><stop offset="100%" stop-color="#d7d7d8"/></linearGradient>
+<pattern id="knit" width="2.6" height="3" patternUnits="userSpaceOnUse"><path d="M1 0v3" stroke="#a0a0a2" stroke-width=".6" opacity=".48"/></pattern></defs>
+<path d="M68 36 48 43Q45 44 39 53L15 95 49 111 66 91Z" fill="url(#sleeve)" stroke="#d1d1d3" stroke-width="0.85" />
+<path d="M18 90 52 106" fill="none" stroke="#a0a0a2" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M18 92 51 108" fill="none" stroke="#a0a0a2" stroke-width="1" opacity=".7"/>
+<path d="M54 64 45 105 57 85Z" fill="#000" stroke="none" stroke-width="1" opacity="0.09"/>
+<g transform="translate(240 0) scale(-1 1)"><path d="M68 36 48 43Q45 44 39 53L15 95 49 111 66 91Z" fill="url(#sleeve)" stroke="#d1d1d3" stroke-width="0.85" />
+<path d="M18 90 52 106" fill="none" stroke="#a0a0a2" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M18 92 51 108" fill="none" stroke="#a0a0a2" stroke-width="1" opacity=".7"/>
+<path d="M54 64 45 105 57 85Z" fill="#000" stroke="none" stroke-width="1" opacity="0.09"/>
+</g>
+<path d="M94 25 58 40Q67 73 61 101L60 209Q120 215 180 209L179 101Q173 73 182 40L146 25Z" fill="url(#shell)" stroke="#d1d1d3" stroke-width="0.85" />
+<path d="M61 41Q70 74 64 99" fill="none" stroke="#a0a0a2" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M62 95 83 140 67 118 61 185Z" fill="#000" stroke="none" stroke-width="1" opacity="0.06"/>
+<path d="M66 100 80 115 70 108Z" fill="#fff" stroke="none" stroke-width="1" opacity="0.24"/>
+<path d="M61 201 97 205 62 205Z" fill="#000" stroke="none" stroke-width="1" opacity="0.05"/>
+<g transform="translate(240 0) scale(-1 1)"><path d="M61 41Q70 74 64 99" fill="none" stroke="#a0a0a2" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M62 95 83 140 67 118 61 185Z" fill="#000" stroke="none" stroke-width="1" opacity="0.06"/>
+<path d="M66 100 80 115 70 108Z" fill="#fff" stroke="none" stroke-width="1" opacity="0.24"/>
+<path d="M61 201 97 205 62 205Z" fill="#000" stroke="none" stroke-width="1" opacity="0.05"/>
+</g>
+<path d="M60 203Q120 209 180 203" fill="none" stroke="#a0a0a2" stroke-width="1" opacity=".7"/>
+<path d="M60 201Q120 207 180 201" fill="none" stroke="#a0a0a2" stroke-width="0.8" stroke-dasharray="1.2 2"/>
+<path d="M165 205h7v3h-7Z" fill="#db131a" stroke="none" stroke-width="1" />
+<path d="M91 26 Q120 20 149 26 Q120 53 91 26Z" fill="#b6b6b7" stroke="#d1d1d3" stroke-width="0.8" />
+<path d="M91 26 Q120 56 149 26 L144 24 Q120 46 96 24Z" fill="url(#rib)" stroke="#d1d1d3" stroke-width="0.85" />
+<path d="M94 29Q120 54 146 29" fill="none" stroke="#a0a0a2" stroke-width="0.75" opacity=".7"/>
+<path d="M115 28h10v4h-10Z" fill="#777" stroke="none" stroke-width="1" />
+</svg>

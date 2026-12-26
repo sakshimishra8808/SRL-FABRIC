@@ -157,61 +157,155 @@
   'use strict';
   const CART_KEY = 'srlFabricCartV1';
   const WISH_KEY = 'srlFabricWishlistV1';
-  const read = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-  const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
-  const rootPath = (p) => new URL(p, document.baseURI).pathname;
-  function productFrom(el) {
-    const card = el.closest('article.pc, .pc');
+  const read = (key) => {
+    try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; }
+    catch { return []; }
+  };
+  const write = (key, value) => { localStorage.setItem(key, JSON.stringify(value)); updateBadges(); };
+  const money = (value) => '₹' + Number(value || 0).toLocaleString('en-IN');
+  const assetPath = (path) => path ? new URL(path, document.baseURI).pathname : '';
+  const pageIs = (name) => new RegExp(name + '\\.html?$', 'i').test(location.pathname);
+
+  function updateBadges() {
+    const cartCount = read(CART_KEY).reduce((sum, item) => sum + Math.max(1, Number(item.qty) || 1), 0);
+    const wishCount = read(WISH_KEY).length;
+    document.querySelectorAll('a[href]').forEach((link) => {
+      let path = '';
+      try { path = new URL(link.getAttribute('href'), document.baseURI).pathname; } catch { return; }
+      const count = /\/cart\.html?$/i.test(path) ? cartCount : /\/wishlist\.html?$/i.test(path) ? wishCount : null;
+      if (count === null) return;
+      let badge = link.querySelector('.bd.badge');
+      // Header icon links already have badges in the supplied design.
+      if (badge) badge.textContent = String(count);
+    });
+  }
+
+  function productFrom(button) {
+    const card = button.closest('article.pc, .pc');
     if (card) {
-      const name = card.querySelector('.pn a, .pn')?.textContent.trim() || el.getAttribute('aria-label')?.replace(/^Add to cart\s*[—-]\s*/i, '').trim();
+      const title = card.querySelector('.pn a, .pn')?.textContent.trim()
+        || button.getAttribute('aria-label')?.replace(/^Add to cart\s*[—-]\s*/i, '').trim();
       const priceText = card.querySelector('.pr b, .pr strong')?.textContent || '';
-      const img = card.querySelector('.pi img.garment, img.garment, img');
-      const link = card.querySelector('a[href*="products/"]');
-      if (name && img) return { id: (link?.getAttribute('href') || name).replace(/^\.\.\//, '').replace(/.*products\//, '').replace(/\.html.*/, '').toLowerCase().replace(/[^a-z0-9-]/g,''), name, price: Number(priceText.replace(/[^0-9]/g,'')) || 0, image: rootPath(img.getAttribute('src')), url: rootPath(link?.getAttribute('href') || '#'), size: 'M' };
+      const image = card.querySelector('.pi img.garment, img.garment, img');
+      const productLink = card.querySelector('a[href*="products/"]');
+      if (title && image) {
+        const href = productLink?.getAttribute('href') || '';
+        const id = (href.split('/').pop() || title).replace(/\.html?$/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+        return { id, name: title, price: Number(priceText.replace(/[^0-9.]/g, '')) || 0,
+          image: assetPath(image.getAttribute('src')), url: productLink ? new URL(href, document.baseURI).pathname : '#', size: 'M', qty: 1 };
+      }
     }
-    const h1 = document.querySelector('main h1');
-    const title = h1?.textContent.trim();
-    const mainArea = document.querySelector('main');
-    const price = mainArea?.querySelector('.purchase')?.parentElement?.parentElement?.querySelector('.pr b, .price b, b');
-    const img = mainArea?.querySelector('.garment');
-    if (title && img) {
+    const main = document.querySelector('main');
+    const title = main?.querySelector('h1')?.textContent.trim();
+    const image = main?.querySelector('.garment');
+    if (title && image) {
       const slug = location.pathname.split('/').pop().replace(/\.html?$/i, '');
+      const priceText = main.querySelector('.pinfo .pr b, .pr b')?.textContent || '';
       const qty = Number(document.querySelector('.purchase select.qty, .purchase select[aria-label^="Quantity"]')?.value || 1);
       const size = document.querySelector('input[name="size"]:checked')?.value || 'M';
-      const priceText = mainArea.querySelector('.pinfo .pr b, .pr b')?.textContent || mainArea.querySelector('b')?.textContent || '';
-      return { id: slug, name: title, price: Number(priceText.replace(/[^0-9]/g,'')) || 0, image: rootPath(img.getAttribute('src')), url: location.pathname, size, qty };
+      return { id: slug, name: title, price: Number(priceText.replace(/[^0-9.]/g, '')) || 0,
+        image: assetPath(image.getAttribute('src')), url: location.pathname, size, qty };
     }
     return null;
   }
+
   function notify(message) {
     let toast = document.getElementById('srl-store-toast');
-    if (!toast) { toast = document.createElement('div'); toast.id = 'srl-store-toast'; toast.setAttribute('role','status'); Object.assign(toast.style,{position:'fixed',bottom:'24px',left:'50%',transform:'translateX(-50%)',zIndex:'99999',background:'#111',color:'#fff',padding:'12px 20px',border:'1px solid #555',borderRadius:'4px',font:'600 14px Arial',boxShadow:'0 5px 25px #0005'}); document.body.append(toast); }
-    toast.textContent = message; toast.hidden = false; clearTimeout(notify.timer); notify.timer = setTimeout(()=>toast.hidden=true,2200);
-  }
-  function addCart(p) { const list=read(CART_KEY); const old=list.find(x=>x.id===p.id && x.size===p.size); if(old) old.qty=Math.min(10,(old.qty||1)+(p.qty||1)); else list.push({...p,qty:p.qty||1}); write(CART_KEY,list); }
-  function toggleWish(p) { const list=read(WISH_KEY); const i=list.findIndex(x=>x.id===p.id); if(i>=0){list.splice(i,1);write(WISH_KEY,list);return false;} list.push({...p,qty:1});write(WISH_KEY,list);return true; }
-  document.addEventListener('click', (event) => {
-    const add = event.target.closest('a.qa, .purchase a[href*="cart.html"], a.bt[href*="cart.html"]');
-    if (add && /add to cart/i.test(add.textContent)) { const p=productFrom(add); if(p){event.preventDefault();addCart(p);notify(p.name+' added to cart');} return; }
-    const heart = event.target.closest('a.wl, .purchase a[href*="wishlist.html"]');
-    if (heart) { const p=productFrom(heart); if(p){event.preventDefault();const added=toggleWish(p);notify(added?'Added to wishlist':'Removed from wishlist'); if(/wishlist\.html?$/i.test(location.pathname)) renderWishlist();} }
-  });
-  function renderCart() {
-    const main=document.querySelector('main'); if(!main || !/cart\.html?$/i.test(location.pathname)) return;
-    const list=read(CART_KEY); const first=main.querySelector('.lineitem')?.parentElement;
-    if(first){ first.querySelectorAll('.lineitem').forEach(n=>n.remove());
-      if(!list.length){ const empty=document.createElement('p'); empty.className='note srl-empty'; empty.textContent='Your cart is empty. Add something you love from the shop.'; first.prepend(empty); }
-      list.forEach((p,i)=>{ const row=document.createElement('div'); row.className='lineitem editable d-flex align-items-start'; row.innerHTML=`<div class="pi overflow-hidden position-relative"><img class="garment d-block" src="${p.image}" width="100" height="100" alt=""></div><div><div class="pair d-flex flex-wrap justify-content-between"><a href="${p.url}"></a><strong>${money(p.price)}</strong></div><p>Size: ${p.size || 'M'}</p><div class="item-actions d-flex flex-wrap align-items-center"><label class="qty d-inline-flex align-items-center gap-1 gap-sm-2"><span>Qty</span><select class="bg-black border-0 text-white" aria-label="Quantity"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label><button type="button" class="cart-remove d-inline-flex align-items-center justify-content-center bg-transparent border-0 p-0"> <img src="${rootPath('assets/icon/trash.svg')}" width="19" height="19" alt=""><span>Remove</span></button></div></div>`; row.querySelector('.pair a').textContent=p.name; row.querySelector('select').value=String(p.qty||1); row.querySelector('select').addEventListener('change',e=>{const now=read(CART_KEY);now[i].qty=Number(e.target.value);write(CART_KEY,now);renderCart();}); row.querySelector('.cart-remove').addEventListener('click',()=>{const now=read(CART_KEY);now.splice(i,1);write(CART_KEY,now);renderCart();}); first.append(row); });
+    if (!toast) {
+      toast = document.createElement('div'); toast.id = 'srl-store-toast'; toast.setAttribute('role', 'status');
+      Object.assign(toast.style, { position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)', zIndex: '99999', background: '#111', color: '#fff', padding: '12px 20px', border: '1px solid #555', borderRadius: '4px', font: '600 14px Arial', boxShadow: '0 5px 25px #0005' });
+      document.body.append(toast);
     }
-    const totals=main.querySelector('.totals'); if(totals){const qty=list.reduce((s,p)=>s+(p.qty||1),0), sum=list.reduce((s,p)=>s+p.price*(p.qty||1),0); const pairs=totals.querySelectorAll('.pair'); if(pairs[0])pairs[0].innerHTML=`<span>Subtotal (${qty} items)</span><b>${money(sum)}</b>`; if(pairs[2])pairs[2].innerHTML=`<span>Total</span><b>${money(sum)}</b>`;}
+    toast.textContent = message; toast.hidden = false; clearTimeout(notify.timer); notify.timer = setTimeout(() => { toast.hidden = true; }, 2000);
   }
+
+  function addCart(product) {
+    const list = read(CART_KEY);
+    const existing = list.find(item => item.id === product.id && item.size === product.size);
+    if (existing) existing.qty = Math.min(10, (Number(existing.qty) || 1) + (Number(product.qty) || 1));
+    else list.push({ ...product, qty: Math.min(10, Number(product.qty) || 1) });
+    write(CART_KEY, list);
+  }
+  function toggleWishlist(product) {
+    const list = read(WISH_KEY);
+    const index = list.findIndex(item => item.id === product.id);
+    if (index >= 0) { list.splice(index, 1); write(WISH_KEY, list); return false; }
+    list.push({ ...product, qty: 1 }); write(WISH_KEY, list); return true;
+  }
+
+  document.addEventListener('click', (event) => {
+    const addButton = event.target.closest('a.qa, .purchase a[href*="cart.html"], a.bt[href*="cart.html"]');
+    if (addButton && /add to cart/i.test(addButton.textContent)) {
+      const product = productFrom(addButton);
+      if (product) { event.preventDefault(); addCart(product); notify(product.name + ' added to cart'); }
+      return;
+    }
+    const heart = event.target.closest('a.wl, .purchase a[href*="wishlist.html"]');
+    if (heart) {
+      const product = productFrom(heart);
+      if (product) {
+        event.preventDefault();
+        const added = toggleWishlist(product); notify(added ? 'Added to wishlist' : 'Removed from wishlist');
+        if (pageIs('wishlist')) renderWishlist();
+      }
+    }
+  });
+
+  function renderCart() {
+    if (!pageIs('cart')) return;
+    const main = document.querySelector('main');
+    const sample = main?.querySelector('#sample');
+    const content = sample?.querySelector('[data-reveal]') || sample?.querySelector('.col-12.col-md-auto');
+    if (!main || !sample || !content) return;
+    // Remove every hard-coded demo line so only saved cart products remain.
+    content.querySelectorAll('.lineitem').forEach(item => item.remove());
+    content.querySelectorAll('.srl-empty').forEach(item => item.remove());
+    const list = read(CART_KEY);
+    if (!list.length) {
+      const empty = document.createElement('p'); empty.className = 'note srl-empty';
+      empty.textContent = 'Your cart is empty. Add something you love from the shop.'; content.prepend(empty);
+    }
+    list.forEach((product, index) => {
+      const row = document.createElement('div'); row.className = 'lineitem editable d-flex align-items-start';
+      const image = product.image || '';
+      row.innerHTML = `<div class="pi overflow-hidden position-relative"><img class="garment d-block" src="${image}" width="100" height="100" alt=""></div><div><div class="pair d-flex flex-wrap justify-content-between"><a></a><strong>${money(product.price)}</strong></div><p>Size: ${product.size || 'M'}</p><div class="item-actions d-flex flex-wrap align-items-center"><label class="qty d-inline-flex align-items-center gap-1 gap-sm-2"><span>Qty</span><select class="bg-black border-0 text-white" aria-label="Quantity"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label><button type="button" class="cart-remove d-inline-flex align-items-center justify-content-center bg-transparent border-0 p-0"><img src="${assetPath('assets/icon/trash.svg')}" width="19" height="19" alt=""><span>Remove</span></button></div></div>`;
+      const titleLink = row.querySelector('.pair a'); titleLink.textContent = product.name; titleLink.href = product.url || '#';
+      const quantity = row.querySelector('select'); quantity.value = String(Math.max(1, Math.min(10, Number(product.qty) || 1)));
+      quantity.addEventListener('change', () => { const current = read(CART_KEY); if (current[index]) current[index].qty = Number(quantity.value); write(CART_KEY, current); renderCart(); });
+      row.querySelector('.cart-remove').addEventListener('click', () => { const current = read(CART_KEY); current.splice(index, 1); write(CART_KEY, current); renderCart(); });
+      content.append(row);
+    });
+    const totals = main.querySelector('.totals');
+    if (totals) {
+      const quantity = list.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+      const subtotal = list.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
+      const pairs = totals.querySelectorAll('.pair');
+      if (pairs[0]) pairs[0].innerHTML = `<span>Subtotal (${quantity} items)</span><b>${money(subtotal)}</b>`;
+      if (pairs[2]) pairs[2].innerHTML = `<span>Total</span><b>${money(subtotal)}</b>`;
+    }
+    updateBadges();
+  }
+
   function renderWishlist() {
-    if(!/wishlist\.html?$/i.test(location.pathname)) return;
-    const grid=document.querySelector('main .row.pg'); if(!grid)return; const list=read(WISH_KEY); grid.replaceChildren();
-    if(!list.length){const p=document.createElement('p');p.className='note';p.textContent='Your wishlist is empty. Tap the heart on a product to save it here.';grid.append(p);return;}
-    list.forEach((p,i)=>{const col=document.createElement('div');col.className='col-6 col-lg-4';col.innerHTML=`<article class="pc position-relative h-100"><div class="pi overflow-hidden position-relative"><a class="picture d-grid" href="${p.url}"><img class="garment d-block object-fit-contain" src="${p.image}" alt=""></a><button type="button" class="ib srl-wish-heart saved flex-shrink-0 position-absolute" aria-label="Remove from wishlist" style="right:12px;top:12px;border:0;background:transparent">♥</button><a href="${p.url}" class="qa d-grid w-100 text-uppercase">View Product</a></div><h3 class="pn fw-bold"><a href="${p.url}"></a></h3><div class="pr d-flex flex-wrap align-items-baseline"><b>${money(p.price)}</b></div><button type="button" class="srl-wish-remove">Remove</button></article>`;col.querySelector('.pn a').textContent=p.name; const remove=()=>{const now=read(WISH_KEY);now.splice(i,1);write(WISH_KEY,now);renderWishlist();};col.querySelector('.srl-wish-heart').addEventListener('click',remove);col.querySelector('.srl-wish-remove').addEventListener('click',remove);grid.append(col);});
+    if (!pageIs('wishlist')) return;
+    const grid = document.querySelector('main .row.pg'); if (!grid) return;
+    const list = read(WISH_KEY); grid.replaceChildren();
+    if (!list.length) {
+      const empty = document.createElement('p'); empty.className = 'note';
+      empty.textContent = 'Your wishlist is empty. Tap the heart on a product to save it here.'; grid.append(empty);
+    } else list.forEach((product, index) => {
+      const column = document.createElement('div'); column.className = 'col-6 col-lg-4';
+      column.innerHTML = `<article class="pc position-relative h-100"><div class="pi overflow-hidden position-relative"><a class="picture d-grid"><img class="garment d-block object-fit-contain" src="${product.image || ''}" alt=""></a><button type="button" class="ib saved position-absolute" aria-label="Remove from wishlist" style="right:12px;top:12px;border:0;background:transparent">♥</button><a class="qa d-grid w-100 text-uppercase">View Product</a></div><h3 class="pn fw-bold"><a></a></h3><div class="pr d-flex flex-wrap align-items-baseline"><b>${money(product.price)}</b></div><button type="button" class="srl-wish-remove">Remove</button></article>`;
+      column.querySelector('.picture').href = product.url || '#'; column.querySelector('.qa').href = product.url || '#';
+      column.querySelector('.pn a').textContent = product.name; column.querySelector('.pn a').href = product.url || '#';
+      const remove = () => { const current = read(WISH_KEY); current.splice(index, 1); write(WISH_KEY, current); renderWishlist(); };
+      column.querySelector('.ib').addEventListener('click', remove); column.querySelector('.srl-wish-remove').addEventListener('click', remove);
+      grid.append(column);
+    });
+    updateBadges();
   }
-  document.addEventListener('DOMContentLoaded',()=>{renderCart();renderWishlist();});
-  window.addEventListener('pageshow',()=>{renderCart();renderWishlist();});
+
+  document.addEventListener('DOMContentLoaded', () => { updateBadges(); renderCart(); renderWishlist(); });
+  window.addEventListener('pageshow', () => { updateBadges(); renderCart(); renderWishlist(); });
+  window.addEventListener('storage', () => { updateBadges(); renderCart(); renderWishlist(); });
 })();
